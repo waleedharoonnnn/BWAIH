@@ -4,7 +4,7 @@ import { inArray } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { otelExpectedTraces, otelSpans } from "@/lib/db/schema"
 import { decodeOtlpJson, decodeOtlpProtobuf, type OtlpSpan } from "@/lib/otlp"
-import { pruneOldTraces } from "@/lib/otel-trace"
+import { UNMATCHED_PREFIX, diagnosticWindowOpen, pruneOldTraces } from "@/lib/otel-trace"
 
 export const runtime = "nodejs"
 
@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
     return otlpError(isProto, 400, `Could not decode OTLP payload: ${err instanceof Error ? err.message : String(err)}`)
   }
 
+  const receivedAt = new Date()
   try {
     const traceIds = [...new Set(spans.map((s) => s.traceId).filter(Boolean))]
     if (traceIds.length > 0) {
@@ -39,7 +40,13 @@ export async function POST(req: NextRequest) {
         .from(otelExpectedTraces)
         .where(inArray(otelExpectedTraces.traceId, traceIds))
       const wanted = new Set(expected.map((e) => e.traceId))
-      const keep = spans.filter((s) => wanted.has(s.traceId) && s.spanId)
+      let keep = spans.filter((s) => wanted.has(s.traceId) && s.spanId)
+      // During a connection test, keep a sample of unmatched spans so the tester can report
+      // "spans arrived, but for a different trace" (traceparent not propagated).
+      const unmatched = spans.filter((s) => !wanted.has(s.traceId) && s.spanId)
+      if (unmatched.length > 0 && (await diagnosticWindowOpen())) {
+        keep = [...keep, ...unmatched.slice(0, 50).map((s) => ({ ...s, traceId: UNMATCHED_PREFIX + s.traceId }))]
+      }
       if (keep.length > 0) {
         await db.insert(otelSpans).values(
           keep.map((s) => ({
@@ -50,6 +57,7 @@ export async function POST(req: NextRequest) {
             startNs: s.startNs,
             endNs: s.endNs,
             attributes: trimAttributes(s.attributes),
+            receivedAt, // app clock, so arrival can be compared with when the agent replied
           }))
         )
       }

@@ -1,10 +1,10 @@
 import { randomBytes } from "node:crypto"
-import { asc, eq, lt } from "drizzle-orm"
+import { and, asc, eq, gte, like, lt } from "drizzle-orm"
 import { db } from "./db"
 import { otelExpectedTraces, otelSpans, type TraceStep } from "./db/schema"
 import type { OtlpSpan } from "./otlp"
 
-type StoredSpan = Omit<OtlpSpan, "parentSpanId"> & { parentSpanId: string | null }
+type StoredSpan = Omit<OtlpSpan, "parentSpanId"> & { parentSpanId: string | null; receivedAt?: Date }
 
 // ── Mapping spans to tool-call steps ────────────────────────────────────────
 // Agent frameworks label tool calls differently; each reader returns the tool's
@@ -136,7 +136,7 @@ export async function collectSpans(traceId: string, { maxWaitMs = 8000, settleMs
     spans = await db
       .select({
         traceId: otelSpans.traceId, spanId: otelSpans.spanId, parentSpanId: otelSpans.parentSpanId, name: otelSpans.name,
-        startNs: otelSpans.startNs, endNs: otelSpans.endNs, attributes: otelSpans.attributes,
+        startNs: otelSpans.startNs, endNs: otelSpans.endNs, attributes: otelSpans.attributes, receivedAt: otelSpans.receivedAt,
       })
       .from(otelSpans)
       .where(eq(otelSpans.traceId, traceId))
@@ -153,4 +153,40 @@ export async function pruneOldTraces() {
   const cutoff = new Date(Date.now() - 60 * 60 * 1000)
   await db.delete(otelSpans).where(lt(otelSpans.receivedAt, cutoff))
   await db.delete(otelExpectedTraces).where(lt(otelExpectedTraces.createdAt, cutoff))
+}
+
+// ── Connection-test diagnostics ─────────────────────────────────────────────
+// While a connection test runs, the receiver also keeps spans whose trace ID nobody is
+// waiting on (stored as "unmatched:<traceId>"). Seeing those tells the user that the
+// agent exports spans but did not continue the traceparent it was sent.
+
+const DIAG_PREFIX = "diag:"
+export const UNMATCHED_PREFIX = "unmatched:"
+const DIAG_WINDOW_MS = 60_000
+
+export async function openDiagnosticWindow(): Promise<string> {
+  const id = DIAG_PREFIX + randomBytes(8).toString("hex")
+  await db.insert(otelExpectedTraces).values({ traceId: id })
+  return id
+}
+
+export async function closeDiagnosticWindow(id: string) {
+  await db.delete(otelExpectedTraces).where(eq(otelExpectedTraces.traceId, id))
+}
+
+export async function diagnosticWindowOpen(): Promise<boolean> {
+  const rows = await db
+    .select({ id: otelExpectedTraces.traceId })
+    .from(otelExpectedTraces)
+    .where(and(like(otelExpectedTraces.traceId, `${DIAG_PREFIX}%`), gte(otelExpectedTraces.createdAt, new Date(Date.now() - DIAG_WINDOW_MS))))
+    .limit(1)
+  return rows.length > 0
+}
+
+export async function unmatchedSpansSince(since: Date) {
+  return db
+    .select({ traceId: otelSpans.traceId, name: otelSpans.name })
+    .from(otelSpans)
+    .where(and(like(otelSpans.traceId, `${UNMATCHED_PREFIX}%`), gte(otelSpans.receivedAt, since)))
+    .limit(50)
 }

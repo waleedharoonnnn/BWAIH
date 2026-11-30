@@ -174,12 +174,24 @@ function extractTokens(data: Json): number {
   return 0
 }
 
+export type AgentReplyFormat = "AgentTest" | "OpenAI chat completion" | "Anthropic message" | "LangChain" | "Generic JSON" | "Plain text"
+
+function detectFormat(data: Json): AgentReplyFormat {
+  if (Array.isArray(data.choices)) return "OpenAI chat completion"
+  if (Array.isArray(data.content) && (data.type === "message" || data.role === "assistant")) return "Anthropic message"
+  if (Array.isArray(data.intermediate_steps)) return "LangChain"
+  if (Array.isArray(data.trace)) return "AgentTest"
+  return "Generic JSON"
+}
+
+export type AgentReply = { trace: TraceStep[]; response: string; tokenUsage: number; stepCount: number; format: AgentReplyFormat }
+
 export async function runTestCase(
   agentUrl: string,
   authKey: string | null,
   triggerPrompt: string,
   extraHeaders: Record<string, string> = {}
-): Promise<{ trace: TraceStep[]; response: string; tokenUsage: number; stepCount: number }> {
+): Promise<AgentReply> {
   agentUrl = resolveUrl(agentUrl)
   await assertPublicHost(agentUrl)
 
@@ -225,10 +237,10 @@ export async function runTestCase(
   } catch {
     // Plain-text agent: no trace, response is the body.
     if (!bodyText.trim()) throw new AgentRunnerError("Agent returned an empty response", "INVALID_RESPONSE")
-    return { trace: [], response: bodyText, tokenUsage: 0, stepCount: 0 }
+    return { trace: [], response: bodyText, tokenUsage: 0, stepCount: 0, format: "Plain text" }
   }
 
-  if (typeof data === "string") return { trace: [], response: data, tokenUsage: 0, stepCount: 0 }
+  if (typeof data === "string") return { trace: [], response: data, tokenUsage: 0, stepCount: 0, format: "Plain text" }
   if (!isObj(data)) throw new AgentRunnerError("Agent response must be a JSON object or text", "INVALID_RESPONSE")
 
   const trace = extractTrace(data)
@@ -245,5 +257,6 @@ export async function runTestCase(
     response,
     tokenUsage: extractTokens(data),
     stepCount: typeof data.step_count === "number" ? data.step_count : trace.length,
+    format: detectFormat(data),
   }
 }

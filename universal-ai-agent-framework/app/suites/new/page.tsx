@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { GROQ_MODELS, DEFAULT_JUDGE_MODEL, SPEED_CONFIG } from "@/lib/groq-models"
 import { cn } from "@/lib/utils"
 import { TraceSourceField } from "@/components/trace-source-field"
+import { ConnectionTester } from "@/components/connection-tester"
 
 export default function NewSuitePage() {
   const router = useRouter()
@@ -160,6 +161,8 @@ export default function NewSuitePage() {
           </div>
 
           <TraceSourceField value={form.traceMode} onChange={(v) => set("traceMode", v)} />
+
+          <ConnectionTester config={{ agentUrl: form.agentUrl, agentAuthKey: form.agentAuthKey, traceMode: form.traceMode }} />
 
           <div>
             <label className="block text-sm font-medium text-foreground mb-1">

@@ -48,6 +48,8 @@ Most production agents reply with just their answer. For these, set the suite's 
 
 It reads tool calls in these span styles: **OpenTelemetry GenAI** (`execute_tool`), **OpenInference** (`TOOL`), **OpenLLMetry/Traceloop**, **Vercel AI SDK** (`ai.toolCall`) and **LangSmith**. The receiver only stores spans for trace IDs a test run is waiting on, and drops everything else. Spans are deleted after an hour.
 
+**Test connection** (in the suite form) sends one question with the current settings and diagnoses the setup. It covers reachability, the auth key, the reply format and tool calls. For OpenTelemetry suites it also tells apart three cases: no spans arrived, spans arrived for a different trace (traceparent not propagated), or spans arrived after the reply (missing flush).
+
 The built-in agent demonstrates this with `/api/agent?trace=otel`. It replies with text only and exports its spans with the official OpenTelemetry SDK.
 
 ### Built-in live agent: `/api/agent`
