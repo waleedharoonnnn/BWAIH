@@ -18,6 +18,7 @@ export default async function EditSuitePage(props: { params: Promise<{ id: strin
         agentUrl: suite.agentUrl,
         judgeModel: suite.judgeModel ?? undefined,
         repeatCount: suite.repeatCount,
+        traceMode: suite.traceMode,
         hasAuthKey: suite.agentAuthKey !== null,
       }}
     />

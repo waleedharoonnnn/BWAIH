@@ -19,6 +19,7 @@ const createSuiteSchema = z.object({
   agentAuthKey: z.string().optional(),
   judgeModel: z.string().optional(),
   repeatCount: z.number().int().min(1).max(5).optional(),
+  traceMode: z.enum(["response", "otel"]).optional(),
 })
 
 export async function GET() {
@@ -32,6 +33,7 @@ export async function GET() {
         hasAuthKey: sql<boolean>`(${testSuites.agentAuthKey} is not null)`,
         judgeModel: testSuites.judgeModel,
         repeatCount: testSuites.repeatCount,
+        traceMode: testSuites.traceMode,
         createdAt: testSuites.createdAt,
         testCaseCount: sql<number>`count(${testCases.id})::int`,
       })
@@ -68,6 +70,7 @@ export async function POST(req: NextRequest) {
         agentAuthKey: parsed.data.agentAuthKey ?? null,
         judgeModel: resolvedModel,
         repeatCount: parsed.data.repeatCount ?? 1,
+        traceMode: parsed.data.traceMode ?? "response",
       })
       .returning()
 

@@ -34,6 +34,22 @@ The runner sends `POST {"prompt": "...", "input": "...", "message": "..."}` with
 
 If the agent returns no trace, the output assertions and semantic scoring still run.
 
+### OpenTelemetry trace capture
+
+Most production agents reply with just their answer. For these, set the suite's **trace source** to **OpenTelemetry**:
+
+1. Point the agent's exporter at AgentTest:
+   ```
+   OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=https://<your-app>/api/otel/v1/traces
+   OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf   # http/json also works
+   ```
+2. Each test request carries a W3C `traceparent` header. The agent must continue that trace (OpenTelemetry HTTP server instrumentation does this automatically) and flush its spans before replying.
+3. AgentTest waits a few seconds for the spans and turns tool-call spans into the trace. It reads tokens from usage attributes.
+
+It reads tool calls in these span styles: **OpenTelemetry GenAI** (`execute_tool`), **OpenInference** (`TOOL`), **OpenLLMetry/Traceloop**, **Vercel AI SDK** (`ai.toolCall`) and **LangSmith**. The receiver only stores spans for trace IDs a test run is waiting on, and drops everything else. Spans are deleted after an hour.
+
+The built-in agent demonstrates this with `/api/agent?trace=otel`. It replies with text only and exports its spans with the official OpenTelemetry SDK.
+
 ### Built-in live agent: `/api/agent`
 
 The app includes a real Groq-powered agent (`openai/gpt-oss-120b`, which you can override with `AGENT_MODEL`). Its tools call live public APIs: Wikipedia, Open-Meteo weather, Frankfurter currency rates, a calculator and a clock. Set `AGENT_API_KEY` to require a bearer token.

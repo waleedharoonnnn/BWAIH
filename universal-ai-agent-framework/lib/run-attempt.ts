@@ -2,6 +2,7 @@ import type { Assertion, AssertionResult, TraceStep } from "./db/schema"
 import { runTestCase, AgentRunnerError } from "./agent-runner"
 import { runAssertions } from "./assertions"
 import { judgeSemanticSimilarity } from "./groq-judge"
+import { collectSpans, expectTrace, newTraceContext, spansToTrace } from "./otel-trace"
 
 export const SEMANTIC_THRESHOLD = 50
 
@@ -14,7 +15,7 @@ export type RunnableTest = {
   assertions: Assertion[] | null
 }
 
-type SuiteConfig = { agentAuthKey: string | null; judgeModel: string | null }
+type SuiteConfig = { agentAuthKey: string | null; judgeModel: string | null; traceMode?: string | null }
 
 export type AttemptResult = {
   passed: boolean
@@ -42,7 +43,28 @@ export async function runAttempt(
   }
 
   try {
-    const agent = await runTestCase(agentUrl, suite.agentAuthKey, tc.triggerPrompt)
+    // OpenTelemetry mode: tag the request with a W3C trace context, then read the tool calls
+    // from the spans the agent exports instead of from its reply.
+    const otel = suite.traceMode === "otel" ? newTraceContext() : null
+    if (otel) await expectTrace(otel.traceId)
+
+    const agent = await runTestCase(agentUrl, suite.agentAuthKey, tc.triggerPrompt, otel ? { traceparent: otel.traceparent } : {})
+
+    if (otel) {
+      const spans = await collectSpans(otel.traceId)
+      if (spans.length === 0) {
+        result.rawResponse = agent.response
+        result.failureReason =
+          "No OpenTelemetry spans arrived for this test. Check that the agent exports traces to /api/otel/v1/traces " +
+          "and propagates the incoming traceparent header."
+        return result
+      }
+      const fromSpans = spansToTrace(spans)
+      agent.trace = fromSpans.trace
+      agent.stepCount = fromSpans.trace.length
+      agent.tokenUsage = agent.tokenUsage || fromSpans.tokenUsage
+    }
+
     result.trace = agent.trace
     result.tokenUsage = agent.tokenUsage
     result.stepCount = agent.stepCount

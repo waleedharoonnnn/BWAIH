@@ -7,6 +7,7 @@ import { ArrowLeft, Loader2, Bot } from "lucide-react"
 import { toast } from "sonner"
 import { GROQ_MODELS, DEFAULT_JUDGE_MODEL, SPEED_CONFIG } from "@/lib/groq-models"
 import { cn } from "@/lib/utils"
+import { TraceSourceField } from "@/components/trace-source-field"
 
 type Initial = {
   name: string
@@ -14,6 +15,7 @@ type Initial = {
   agentUrl: string
   judgeModel?: string
   repeatCount: number
+  traceMode: string
   hasAuthKey: boolean
 }
 
@@ -27,6 +29,7 @@ export function EditSuiteForm({ suiteId, initial }: { suiteId: string; initial: 
     agentAuthKey: "",
     judgeModel: initial.judgeModel ?? DEFAULT_JUDGE_MODEL,
     repeatCount: String(initial.repeatCount),
+    traceMode: initial.traceMode,
   })
 
   function set(field: string, value: string) {
@@ -55,6 +58,7 @@ export function EditSuiteForm({ suiteId, initial }: { suiteId: string; initial: 
           agentUrl: form.agentUrl.trim(),
           judgeModel: form.judgeModel,
           repeatCount: Number(form.repeatCount),
+          traceMode: form.traceMode,
           // Only send the key if the user actually typed a new one — blank means "keep existing"
           ...(form.agentAuthKey ? { agentAuthKey: form.agentAuthKey } : {}),
         }),
@@ -127,13 +131,14 @@ export function EditSuiteForm({ suiteId, initial }: { suiteId: string; initial: 
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <span className="text-xs text-muted-foreground">Built-in agent:</span>
               {[
-                { label: "v1 — original", url: "/api/agent" },
-                { label: "v2 — edited tool descriptions", url: "/api/agent?version=v2" },
+                { label: "v1 — original", url: "/api/agent", traceMode: "response" },
+                { label: "v2 — edited tool descriptions", url: "/api/agent?version=v2", traceMode: "response" },
+                { label: "v1 via OpenTelemetry", url: "/api/agent?trace=otel", traceMode: "otel" },
               ].map((p) => (
                 <button
                   key={p.url}
                   type="button"
-                  onClick={() => set("agentUrl", p.url)}
+                  onClick={() => { set("agentUrl", p.url); set("traceMode", p.traceMode) }}
                   className={cn(
                     "px-2 py-0.5 text-xs rounded border transition-colors",
                     form.agentUrl === p.url ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted"
@@ -157,6 +162,8 @@ export function EditSuiteForm({ suiteId, initial }: { suiteId: string; initial: 
               className="w-full h-9 px-3 text-sm border border-border rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
+
+          <TraceSourceField value={form.traceMode} onChange={(v) => set("traceMode", v)} />
 
           <div>
             <label className="block text-sm font-medium text-foreground mb-1">

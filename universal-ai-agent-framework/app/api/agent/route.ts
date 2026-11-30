@@ -2,6 +2,7 @@ import { NextRequest } from "next/server"
 import Groq from "groq-sdk"
 import type { ChatCompletionMessageParam, ChatCompletionTool } from "groq-sdk/resources/chat/completions"
 import type { TraceStep } from "@/lib/db/schema"
+import { createAgentTelemetry } from "@/lib/agent-telemetry"
 
 export const runtime = "nodejs"
 export const maxDuration = 120
@@ -14,6 +15,10 @@ export const maxDuration = 120
  * `?version=v2` serves the SAME model with a "cleaned up" config: terser tool descriptions,
  * a shorter system prompt and `amount` retyped as a string. It exists to demo how small
  * prompt/tool-description edits silently change agent behaviour — compare runs of v1 vs v2.
+ *
+ * `?trace=otel` makes the agent behave like most production agents: it replies with text only
+ * and reports its tool calls as OpenTelemetry spans (official SDK, OTLP/protobuf) to
+ * OTEL_EXPORTER_OTLP_TRACES_ENDPOINT, defaulting to this app's /api/otel/v1/traces.
  */
 
 const MODEL = process.env.AGENT_MODEL ?? "openai/gpt-oss-120b"
@@ -269,28 +274,36 @@ export async function POST(req: NextRequest) {
   const trace: TraceStep[] = []
   let tokenUsage = 0
 
+  const otelMode = req.nextUrl.searchParams.get("trace") === "otel"
+  const tel = otelMode
+    ? createAgentTelemetry({
+        traceparent: req.headers.get("traceparent"),
+        endpoint: process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT ?? `${req.nextUrl.origin}/api/otel/v1/traces`,
+        model: MODEL,
+        agentName: `research-assistant-${version}`,
+      })
+    : null
+  // In OTel mode the reply carries only the answer; tool calls and tokens travel as spans.
+  const reply = (response: string) =>
+    otelMode ? Response.json({ response }) : Response.json({ response, trace, token_usage: tokenUsage, step_count: trace.length })
+
   try {
     for (let turn = 0; turn < MAX_TURNS; turn++) {
-      const completion = await groq.chat.completions.create({
-        model: MODEL,
-        messages,
-        tools,
-        tool_choice: "auto",
-        temperature: 0.2,
-        reasoning_effort: "low",
-      })
+      const callModel = () =>
+        groq.chat.completions.create({
+          model: MODEL,
+          messages,
+          tools,
+          tool_choice: "auto",
+          temperature: 0.2,
+          reasoning_effort: "low",
+        })
+      const completion = tel ? await tel.chat(callModel) : await callModel()
       tokenUsage += completion.usage?.total_tokens ?? 0
       const msg = completion.choices[0]?.message
       if (!msg) throw new Error("Model returned no message")
 
-      if (!msg.tool_calls?.length) {
-        return Response.json({
-          response: msg.content ?? "",
-          trace,
-          token_usage: tokenUsage,
-          step_count: trace.length,
-        })
-      }
+      if (!msg.tool_calls?.length) return reply(msg.content ?? "")
 
       messages.push({ role: "assistant", content: msg.content ?? "", tool_calls: msg.tool_calls })
 
@@ -299,7 +312,8 @@ export async function POST(req: NextRequest) {
         let result: string
         try {
           params = JSON.parse(call.function.arguments || "{}")
-          result = JSON.stringify(await executeTool(call.function.name, params))
+          const run = async () => JSON.stringify(await executeTool(call.function.name, params))
+          result = tel ? await tel.tool(call.function.name, params, run) : await run()
         } catch (err) {
           result = JSON.stringify({ error: err instanceof Error ? err.message : String(err) })
         }
@@ -308,17 +322,14 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    return Response.json({
-      response: "Stopped: reached the maximum number of tool-calling turns without a final answer.",
-      trace,
-      token_usage: tokenUsage,
-      step_count: trace.length,
-    })
+    return reply("Stopped: reached the maximum number of tool-calling turns without a final answer.")
   } catch (err) {
     console.error("POST /api/agent:", err)
     return Response.json(
       { error: `Agent failed: ${err instanceof Error ? err.message : String(err)}` },
       { status: 502 }
     )
+  } finally {
+    await tel?.end().catch((err) => console.error("OTel export failed:", err))
   }
 }

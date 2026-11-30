@@ -177,12 +177,13 @@ function extractTokens(data: Json): number {
 export async function runTestCase(
   agentUrl: string,
   authKey: string | null,
-  triggerPrompt: string
+  triggerPrompt: string,
+  extraHeaders: Record<string, string> = {}
 ): Promise<{ trace: TraceStep[]; response: string; tokenUsage: number; stepCount: number }> {
   agentUrl = resolveUrl(agentUrl)
   await assertPublicHost(agentUrl)
 
-  const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" }
+  const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json", ...extraHeaders }
   if (authKey) headers["Authorization"] = `Bearer ${authKey}`
 
   let res: Response

@@ -7,6 +7,7 @@ import { ArrowLeft, Loader2, Bot } from "lucide-react"
 import { toast } from "sonner"
 import { GROQ_MODELS, DEFAULT_JUDGE_MODEL, SPEED_CONFIG } from "@/lib/groq-models"
 import { cn } from "@/lib/utils"
+import { TraceSourceField } from "@/components/trace-source-field"
 
 export default function NewSuitePage() {
   const router = useRouter()
@@ -18,6 +19,7 @@ export default function NewSuitePage() {
     agentAuthKey: "",
     judgeModel: DEFAULT_JUDGE_MODEL,
     repeatCount: "1",
+    traceMode: "response",
   }))
 
   function set(field: string, value: string) {
@@ -47,6 +49,7 @@ export default function NewSuitePage() {
           agentAuthKey: form.agentAuthKey || undefined,
           judgeModel: form.judgeModel,
           repeatCount: Number(form.repeatCount),
+          traceMode: form.traceMode,
         }),
       })
       const data = await res.json()
@@ -120,13 +123,14 @@ export default function NewSuitePage() {
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <span className="text-xs text-muted-foreground">Built-in agent:</span>
               {[
-                { label: "v1 — original", url: "/api/agent" },
-                { label: "v2 — edited tool descriptions", url: "/api/agent?version=v2" },
+                { label: "v1 — original", url: "/api/agent", traceMode: "response" },
+                { label: "v2 — edited tool descriptions", url: "/api/agent?version=v2", traceMode: "response" },
+                { label: "v1 via OpenTelemetry", url: "/api/agent?trace=otel", traceMode: "otel" },
               ].map((p) => (
                 <button
                   key={p.url}
                   type="button"
-                  onClick={() => set("agentUrl", p.url)}
+                  onClick={() => { set("agentUrl", p.url); set("traceMode", p.traceMode) }}
                   className={cn(
                     "px-2 py-0.5 text-xs rounded border transition-colors",
                     form.agentUrl === p.url ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted"
@@ -154,6 +158,8 @@ export default function NewSuitePage() {
               className="w-full h-9 px-3 text-sm border border-border rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
+
+          <TraceSourceField value={form.traceMode} onChange={(v) => set("traceMode", v)} />
 
           <div>
             <label className="block text-sm font-medium text-foreground mb-1">

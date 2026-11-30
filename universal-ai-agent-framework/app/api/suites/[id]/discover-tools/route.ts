@@ -5,6 +5,7 @@ import { db } from "@/lib/db"
 import { testResults, testRuns, testSuites, type TraceStep } from "@/lib/db/schema"
 import { runTestCase, AgentRunnerError } from "@/lib/agent-runner"
 import { formatTools, toolsFromTraces } from "@/lib/test-generator"
+import { collectSpans, expectTrace, newTraceContext, spansToTrace } from "@/lib/otel-trace"
 
 export const runtime = "nodejs"
 export const maxDuration = 120
@@ -39,7 +40,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     const probeErrors: string[] = []
     for (const prompt of parsed.data.probePrompts ?? []) {
       try {
-        const r = await runTestCase(suite.agentUrl, suite.agentAuthKey, prompt)
+        const otel = suite.traceMode === "otel" ? newTraceContext() : null
+        if (otel) await expectTrace(otel.traceId)
+        const r = await runTestCase(suite.agentUrl, suite.agentAuthKey, prompt, otel ? { traceparent: otel.traceparent } : {})
+        if (otel) r.trace = spansToTrace(await collectSpans(otel.traceId)).trace
         if (r.trace.length) traces.push(r.trace)
       } catch (err) {
         probeErrors.push(err instanceof AgentRunnerError ? err.message : String(err))

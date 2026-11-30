@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, boolean, integer, jsonb, timestamp } from "drizzle-orm/pg-core"
+import { pgTable, uuid, text, boolean, integer, jsonb, timestamp, index } from "drizzle-orm/pg-core"
 
 export const testSuites = pgTable("test_suites", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -8,8 +8,33 @@ export const testSuites = pgTable("test_suites", {
   agentAuthKey: text("agent_auth_key"),
   judgeModel: text("judge_model").default("openai/gpt-oss-20b"),
   repeatCount: integer("repeat_count").notNull().default(1),
+  // Where the agent's tool calls come from: "response" (the agent's reply) or "otel" (OpenTelemetry spans)
+  traceMode: text("trace_mode").notNull().default("response"),
   createdAt: timestamp("created_at").defaultNow(),
 })
+
+// Trace IDs the runner sent in a `traceparent` header and is waiting on. Spans for any
+// other trace ID are dropped at ingest, so the open OTLP endpoint can't be used to fill the DB.
+export const otelExpectedTraces = pgTable("otel_expected_traces", {
+  traceId: text("trace_id").primaryKey(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+})
+
+export const otelSpans = pgTable(
+  "otel_spans",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    traceId: text("trace_id").notNull(),
+    spanId: text("span_id").notNull(),
+    parentSpanId: text("parent_span_id"),
+    name: text("name").notNull(),
+    startNs: text("start_ns").notNull(),
+    endNs: text("end_ns").notNull(),
+    attributes: jsonb("attributes").$type<Record<string, unknown>>().notNull(),
+    receivedAt: timestamp("received_at").notNull().defaultNow(),
+  },
+  (t) => [index("otel_spans_trace_id_idx").on(t.traceId)]
+)
 
 export const testCases = pgTable("test_cases", {
   id: uuid("id").primaryKey().defaultRandom(),

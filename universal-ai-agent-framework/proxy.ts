@@ -8,9 +8,12 @@ export function proxy(req: NextRequest) {
   const password = process.env.BASIC_AUTH_PASSWORD
   if (!password) return NextResponse.next()
 
-  // The built-in agent is called server-to-server by the test runner, which can't send the
-  // browser's Basic credentials. It has its own protection: set AGENT_API_KEY.
-  if (req.nextUrl.pathname === "/api/agent") return NextResponse.next()
+  // Server-to-server endpoints can't send the browser's Basic credentials, and have their own
+  // protection: the built-in agent uses AGENT_API_KEY; the OTLP receiver only stores spans for
+  // trace IDs a test run is waiting on.
+  if (req.nextUrl.pathname === "/api/agent" || req.nextUrl.pathname === "/api/otel/v1/traces") {
+    return NextResponse.next()
+  }
 
   const expected = "Basic " + Buffer.from(`admin:${password}`).toString("base64")
   if (req.headers.get("authorization") === expected) return NextResponse.next()
