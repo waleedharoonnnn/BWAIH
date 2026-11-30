@@ -7,6 +7,7 @@ A harness-agnostic testing, validation and scoring dashboard for AI agents.
 ## Features
 
 - **Test Suite Builder:** each test case has a trigger prompt, an expected tool sequence, a golden response and assertions.
+- **AI test generator:** describe your agent and get draft test cases (normal, edge and adversarial) to review. **Discover tools** learns the agent's real tool names and input types from past runs or sample questions. **Try it** runs a draft once against the agent before you save it.
 - **Execution Runner:** calls any agent URL and streams progress live over Server-Sent Events.
 - **Deterministic assertions:**
   - tool called

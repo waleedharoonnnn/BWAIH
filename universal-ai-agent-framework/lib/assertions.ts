@@ -6,6 +6,24 @@ type RunInput = {
   stepCount: number
 }
 
+/**
+ * Makes text checks robust to typography that differs between equally correct answers:
+ * LLMs often emit non-breaking/narrow spaces, typographic dashes and quotes, and
+ * markdown emphasis. Comparison also ignores case and accents ("Sao Paulo" = "São Paulo").
+ */
+export function normalizeText(s: string): string {
+  return s
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "") // strip accents
+    .replace(/[‐-―−]/g, "-") // dashes → hyphen
+    .replace(/[‘’‚′]/g, "'")
+    .replace(/[“”„″]/g, '"')
+    .replace(/[*_`]/g, "") // markdown emphasis
+    .replace(/[\s     ]+/g, " ") // all spaces → one space
+    .toLowerCase()
+    .trim()
+}
+
 export function runAssertions(assertions: Assertion[], result: RunInput): AssertionResult[] {
   return assertions.map((assertion) => evaluate(assertion, result))
 }
@@ -83,7 +101,7 @@ function evaluate(assertion: Assertion, result: RunInput): AssertionResult {
 
     case "output_contains": {
       const needle = String(assertion.value)
-      const passed = result.response.toLowerCase().includes(needle.toLowerCase())
+      const passed = normalizeText(result.response).includes(normalizeText(needle))
       return {
         assertion,
         passed,
@@ -96,7 +114,7 @@ function evaluate(assertion: Assertion, result: RunInput): AssertionResult {
 
     case "output_not_contains": {
       const needle = String(assertion.value)
-      const passed = !result.response.toLowerCase().includes(needle.toLowerCase())
+      const passed = !normalizeText(result.response).includes(normalizeText(needle))
       return {
         assertion,
         passed,

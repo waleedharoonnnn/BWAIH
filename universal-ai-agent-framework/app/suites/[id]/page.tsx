@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, Plus } from "lucide-react"
+import { ArrowLeft, Plus, Sparkles } from "lucide-react"
 import { db } from "@/lib/db"
 import { testSuites, testCases } from "@/lib/db/schema"
 import { eq } from "drizzle-orm"
@@ -47,26 +47,44 @@ export default async function SuiteDetailPage(props: { params: Promise<{ id: str
           <h2 className="text-sm font-semibold text-foreground">
             Test Cases <span className="text-muted-foreground font-normal">({cases.length})</span>
           </h2>
-          <Link
-            href={`/suites/${id}/test-cases/new`}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium rounded-md transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Add Test Case
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/suites/${id}/generate`}
+              className="flex items-center gap-1.5 px-3 py-1.5 border border-border hover:bg-muted text-foreground text-xs font-medium rounded-md transition-colors"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-primary" />
+              Generate with AI
+            </Link>
+            <Link
+              href={`/suites/${id}/test-cases/new`}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium rounded-md transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Add Test Case
+            </Link>
+          </div>
         </div>
 
         {cases.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <Plus className="w-8 h-8 text-muted-foreground/20 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground mb-4">No test cases yet. Add your first to get started.</p>
-            <Link
-              href={`/suites/${id}/test-cases/new`}
-              className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium rounded-md transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Test Case
-            </Link>
+            <p className="text-sm text-muted-foreground mb-4">No test cases yet. Let AI draft some, or write your first one.</p>
+            <div className="flex items-center justify-center gap-2">
+              <Link
+                href={`/suites/${id}/generate`}
+                className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium rounded-md transition-colors"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                Generate with AI
+              </Link>
+              <Link
+                href={`/suites/${id}/test-cases/new`}
+                className="inline-flex items-center gap-2 px-3 py-1.5 border border-border hover:bg-muted text-foreground text-xs font-medium rounded-md transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Test Case
+              </Link>
+            </div>
           </div>
         ) : (
           <table className="w-full">
