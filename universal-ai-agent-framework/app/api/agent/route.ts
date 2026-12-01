@@ -246,6 +246,73 @@ async function executeTool(name: string, args: Record<string, unknown>): Promise
   }
 }
 
+/** Opening the endpoint in a browser shows what it is and lets you try it, instead of a 405. */
+export async function GET() {
+  const needsKey = Boolean(process.env.AGENT_API_KEY)
+  const tools = TOOLS_V1.map((t) => `<li><code>${t.function!.name}</code> — ${t.function!.description ?? ""}</li>`).join("")
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentTest demo agent</title>
+<style>
+  :root { --bg:#fff; --fg:#111; --muted:#666; --border:#e5e5e5; --card:#fafafa; --accent:#4f46e5; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b0b0c; --fg:#eee; --muted:#9a9a9a; --border:#2a2a2a; --card:#141416; --accent:#818cf8; } }
+  * { box-sizing:border-box } body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui,sans-serif }
+  main { max-width:720px; margin:0 auto; padding:32px 16px }
+  h1 { font-size:22px; margin:0 0 4px } p.sub { color:var(--muted); margin:0 0 24px }
+  h2 { font-size:15px; margin:24px 0 8px } code, pre { font-family:ui-monospace,monospace; font-size:13px }
+  pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px; overflow-x:auto; white-space:pre-wrap }
+  ul { padding-left:18px; margin:0 } li { margin:3px 0 }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px }
+  input, textarea { width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--fg); font:inherit }
+  button { margin-top:10px; padding:9px 16px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer }
+  button:disabled { opacity:.6 } .muted { color:var(--muted); font-size:13px } label { display:block; font-size:13px; margin:10px 0 4px; color:var(--muted) }
+</style></head>
+<body><main>
+  <h1>AgentTest demo agent</h1>
+  <p class="sub">A real AI agent (Groq <code>${MODEL}</code>) that calls live tools. AgentTest uses it to demonstrate testing. It answers <b>POST</b> requests, so opening it in a browser shows this page.</p>
+
+  <div class="card">
+    <label for="q">Ask it something</label>
+    <textarea id="q" rows="2">What's the weather in Lahore, and how much is 100 USD in PKR?</textarea>
+    ${needsKey ? `<label for="k">Agent key (AGENT_API_KEY is set on this server)</label><input id="k" type="password" placeholder="Bearer key">` : ""}
+    <button id="go">Send</button>
+    <div id="out" style="margin-top:14px"></div>
+  </div>
+
+  <h2>Tools</h2>
+  <ul>${tools}</ul>
+
+  <h2>Call it from code</h2>
+<pre>POST /api/agent
+Content-Type: application/json${needsKey ? "\nAuthorization: Bearer &lt;AGENT_API_KEY&gt;" : ""}
+
+{ "prompt": "What is 17 * 23?" }
+
+→ { "response": "...", "trace": [ { "tool": "calculator", "params": {...}, "result": "..." } ], "token_usage": 830 }</pre>
+  <p class="muted">Variants: <code>?version=v2</code> (same model, edited tool descriptions, for regression demos) and <code>?trace=otel</code> (replies with text only, reports steps via OpenTelemetry).</p>
+</main>
+<script>
+  const out = document.getElementById("out"), btn = document.getElementById("go");
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
+  btn.onclick = async () => {
+    btn.disabled = true; out.innerHTML = '<span class="muted">Thinking… (live tool calls can take a few seconds)</span>';
+    const headers = { "Content-Type": "application/json" };
+    const k = document.getElementById("k"); if (k && k.value) headers.Authorization = "Bearer " + k.value;
+    try {
+      const res = await fetch(location.pathname + location.search, { method: "POST", headers, body: JSON.stringify({ prompt: document.getElementById("q").value }) });
+      const d = await res.json();
+      if (!res.ok) { out.innerHTML = '<span style="color:#dc2626">' + esc(d.error || ("HTTP " + res.status)) + "</span>"; return; }
+      const steps = (d.trace || []).map((s) => "<li><code>" + esc(s.tool) + "</code> " + esc(JSON.stringify(s.params)) + "</li>").join("");
+      out.innerHTML = "<div>" + esc(d.response) + "</div>" + (steps ? '<p class="muted" style="margin:10px 0 4px">Tool calls:</p><ul>' + steps + "</ul>" : "") +
+        (d.token_usage ? '<p class="muted">' + d.token_usage + " tokens</p>" : "");
+    } catch (e) { out.innerHTML = '<span style="color:#dc2626">Request failed</span>'; }
+    finally { btn.disabled = false; }
+  };
+</script>
+</body></html>`
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } })
+}
+
 export async function POST(req: NextRequest) {
   const version = req.nextUrl.searchParams.get("version") === "v2" ? "v2" : "v1"
   const tools = version === "v2" ? TOOLS_V2 : TOOLS_V1
