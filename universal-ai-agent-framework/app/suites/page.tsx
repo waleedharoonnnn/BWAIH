@@ -31,8 +31,7 @@ export default async function SuitesPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-foreground">Test Suites</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">Manage and run your agent test suites</p>
+          <h1 className="text-xl font-medium text-foreground">Test suites</h1>
         </div>
         <Link
           href="/suites/new"
@@ -63,12 +62,12 @@ export default async function SuitesPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Name</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Agent URL</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Judge Model</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Cases</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Created</th>
-                <th className="px-4 py-2.5 text-right text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Actions</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Name</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Agent URL</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Judge model</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Cases</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Created</th>
+                <th className="px-4 py-2.5 text-right text-xs text-muted-foreground">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -93,7 +92,7 @@ export default async function SuitesPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+                    <span className="text-xs tabular-nums text-foreground">
                       {suite.testCaseCount}
                     </span>
                   </td>

@@ -54,7 +54,7 @@ export default async function RunReportPage(props: { params: Promise<{ id: strin
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 mb-1">
-              <h1 className="text-xl font-semibold text-foreground">{run.suiteName ?? "Run Report"}</h1>
+              <h1 className="text-xl font-medium text-foreground">{run.suiteName ?? "Run report"}</h1>
               <StatusBadge status={run.status as "passed" | "failed" | "running" | "completed"} />
             </div>
             <p className="text-xs text-muted-foreground">
@@ -79,21 +79,19 @@ export default async function RunReportPage(props: { params: Promise<{ id: strin
         </div>
       </div>
 
-      <div className={`grid gap-3 grid-cols-3 ${repeated ? "sm:grid-cols-7" : "sm:grid-cols-6"}`}>
-        {[
-          { label: "Total Tests", value: total, color: "" },
-          { label: "Passed", value: run.passCount ?? 0, color: "text-emerald-500" },
-          { label: "Failed", value: run.failCount ?? 0, color: "text-red-500" },
-          ...(repeated ? [{ label: "Flaky", value: run.flakyCount, color: "text-amber-500" }] : []),
-          { label: "Pass Rate", value: `${passRate}%`, color: passRate >= 80 ? "text-emerald-500" : passRate >= 50 ? "text-amber-500" : "text-red-500" },
-          { label: "Avg Semantic", value: avgSemantic !== null ? `${avgSemantic}/100` : "—", color: "" },
-          { label: "Total Tokens", value: totalTokens.toLocaleString(), color: "" },
-        ].map((s) => (
-          <div key={s.label} className="bg-card border border-border rounded-lg p-3 text-center">
-            <div className={`text-xl font-bold ${s.color || "text-foreground"}`}>{s.value}</div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">{s.label}</div>
-          </div>
-        ))}
+      <div className="grid gap-3 grid-cols-3">
+        <div className="bg-card border border-border rounded-lg p-4">
+          <div className={`text-2xl font-medium tabular-nums ${passRate >= 80 ? "text-emerald-500" : passRate >= 50 ? "text-amber-500" : "text-red-500"}`}>{passRate}%</div>
+          <div className="text-xs text-muted-foreground mt-1">Pass rate · {run.passCount ?? 0}/{total}</div>
+        </div>
+        <div className="bg-card border border-border rounded-lg p-4">
+          <div className="text-2xl font-medium tabular-nums text-foreground">{avgSemantic !== null ? `${avgSemantic}` : "—"}</div>
+          <div className="text-xs text-muted-foreground mt-1">Avg semantic{avgSemantic !== null ? " / 100" : ""}</div>
+        </div>
+        <div className="bg-card border border-border rounded-lg p-4">
+          <div className="text-2xl font-medium tabular-nums text-foreground">{duration !== null ? `${duration}s` : "—"}</div>
+          <div className="text-xs text-muted-foreground mt-1">{totalTokens.toLocaleString()} tokens{repeated ? ` · ${run.repeatCount}x` : ""}{(run.flakyCount ?? 0) > 0 ? ` · ${run.flakyCount} flaky` : ""}</div>
+        </div>
       </div>
 
       <div className="space-y-2">
@@ -180,14 +178,14 @@ function AttemptDetail({ attempt: a, test }: { attempt: AttemptRow; test: TestSu
     <div className="space-y-5">
       {test.expectedToolSequence?.length || a.actualToolSequence?.length ? (
         <div>
-          <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2.5">Tool Sequence</h3>
+          <h3 className="text-xs text-muted-foreground mb-2.5">Tool sequence</h3>
           <ToolSequenceDiff expected={test.expectedToolSequence ?? []} actual={a.actualToolSequence ?? []} />
         </div>
       ) : null}
 
       {a.assertionResults && a.assertionResults.length > 0 && (
         <div>
-          <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2.5">Assertions</h3>
+          <h3 className="text-xs text-muted-foreground mb-2.5">Assertions</h3>
           <div className="space-y-1.5">
             {a.assertionResults.map((ar, i) => (
               <div key={i} className={`flex items-start gap-3 px-3 py-2 rounded-md text-xs border ${
@@ -206,7 +204,7 @@ function AttemptDetail({ attempt: a, test }: { attempt: AttemptRow; test: TestSu
 
       {test.goldenResponse ? (
         <div>
-          <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2.5">Semantic Analysis</h3>
+          <h3 className="text-xs text-muted-foreground mb-2.5">Semantic analysis</h3>
           {a.semanticScore !== null ? (
             <div className="flex items-start gap-4 mb-3">
               <SemanticScoreRing score={a.semanticScore} />
@@ -222,13 +220,13 @@ function AttemptDetail({ attempt: a, test }: { attempt: AttemptRow; test: TestSu
           )}
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Golden Response</div>
+              <div className="text-xs text-muted-foreground mb-1">Golden response</div>
               <div className="text-xs bg-emerald-500/5 border border-emerald-500/20 rounded-md p-2.5 text-foreground leading-relaxed whitespace-pre-wrap">
                 {test.goldenResponse}
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Actual Response</div>
+              <div className="text-xs text-muted-foreground mb-1">Actual response</div>
               <div className="text-xs bg-muted/40 border border-border rounded-md p-2.5 text-foreground leading-relaxed whitespace-pre-wrap">
                 {a.rawResponse || <span className="italic text-muted-foreground">No response captured</span>}
               </div>
@@ -237,7 +235,7 @@ function AttemptDetail({ attempt: a, test }: { attempt: AttemptRow; test: TestSu
         </div>
       ) : a.rawResponse ? (
         <div>
-          <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2.5">Agent Response</h3>
+          <h3 className="text-xs text-muted-foreground mb-2.5">Agent response</h3>
           <div className="text-xs bg-muted/40 border border-border rounded-md p-2.5 text-foreground leading-relaxed whitespace-pre-wrap">
             {a.rawResponse}
           </div>
@@ -246,7 +244,7 @@ function AttemptDetail({ attempt: a, test }: { attempt: AttemptRow; test: TestSu
 
       {a.trace && a.trace.length > 0 && (
         <div>
-          <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2.5">Execution Trace</h3>
+          <h3 className="text-xs text-muted-foreground mb-2.5">Execution trace</h3>
           <TraceTimeline trace={a.trace} />
         </div>
       )}

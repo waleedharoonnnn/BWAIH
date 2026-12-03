@@ -31,7 +31,7 @@ export default async function SuiteRunPage(props: {
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to suite
         </Link>
-        <h1 className="text-xl font-semibold text-foreground">Live Run</h1>
+        <h1 className="text-xl font-medium text-foreground">Live run</h1>
         <p className="text-xs text-muted-foreground mt-0.5">
           Executing <span className="font-medium text-foreground">{suite.name}</span> against <code className="font-mono">{run.agentUrl ?? suite.agentUrl}</code>
         </p>

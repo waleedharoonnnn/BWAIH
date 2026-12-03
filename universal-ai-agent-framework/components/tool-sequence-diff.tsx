@@ -11,7 +11,7 @@ export function ToolSequenceDiff({ expected, actual }: Props) {
   return (
     <div className="grid grid-cols-2 gap-3">
       <div>
-        <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Expected</div>
+        <div className="text-xs text-muted-foreground mb-1.5">Expected</div>
         <div className="flex flex-col gap-1">
           {Array.from({ length: maxLen }).map((_, i) => {
             const tool = expected[i]
@@ -40,7 +40,7 @@ export function ToolSequenceDiff({ expected, actual }: Props) {
         </div>
       </div>
       <div>
-        <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Actual</div>
+        <div className="text-xs text-muted-foreground mb-1.5">Actual</div>
         <div className="flex flex-col gap-1">
           {Array.from({ length: maxLen }).map((_, i) => {
             const tool = actual[i]

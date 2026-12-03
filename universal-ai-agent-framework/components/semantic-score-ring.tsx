@@ -45,7 +45,7 @@ export function SemanticScoreRing({ score, size = 80 }: Props) {
           style={{ transition: "stroke-dashoffset 0.5s ease" }}
         />
       </svg>
-      <span className={cn("absolute text-sm font-bold tabular-nums", textColor)}>
+      <span className={cn("absolute text-sm font-medium tabular-nums", textColor)}>
         {score}
       </span>
     </div>

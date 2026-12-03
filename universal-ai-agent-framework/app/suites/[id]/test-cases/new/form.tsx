@@ -80,8 +80,7 @@ export function NewTestCaseForm({ suiteId, testCaseId, initial }: { suiteId: str
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to suite
         </Link>
-        <h1 className="text-xl font-semibold text-foreground">{isEdit ? "Edit Test Case" : "Add Test Case"}</h1>
-        <p className="text-xs text-muted-foreground mt-0.5">Define what your agent should do and how to verify it</p>
+        <h1 className="text-xl font-medium text-foreground">{isEdit ? "Edit test case" : "Add test case"}</h1>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4 max-w-3xl">

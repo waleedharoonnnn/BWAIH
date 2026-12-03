@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, Loader2, Sparkles, Search, ChevronDown, Trash2, Play, CheckCircle2, XCircle } from "lucide-react"
+import { ArrowLeft, Loader2, Search, ChevronDown, Trash2, Play, CheckCircle2, XCircle } from "lucide-react"
 import { toast } from "sonner"
 import { TagInput } from "@/components/tag-input"
 import { AssertionBuilder } from "@/components/assertion-builder"
@@ -29,7 +29,7 @@ const FOCUS_OPTIONS: { value: TestFocus; label: string; hint: string }[] = [
 ]
 
 const CATEGORY_STYLE: Record<TestFocus, string> = {
-  normal: "bg-primary/10 text-primary border-primary/20",
+  normal: "bg-muted text-foreground border-border",
   edge: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
   adversarial: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20",
 }
@@ -192,13 +192,7 @@ export function GenerateTestsForm({ suiteId, suiteName, initialDescription }: {
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to {suiteName}
         </Link>
-        <h1 className="text-xl font-semibold text-foreground flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-primary" />
-          Generate Test Cases
-        </h1>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Describe your agent and AI drafts test cases for it. Nothing is saved until you review and choose.
-        </p>
+        <h1 className="text-xl font-medium text-foreground">Generate test cases</h1>
       </div>
 
       <div className="bg-card border border-border rounded-lg p-4 space-y-4 max-w-3xl">
@@ -263,7 +257,7 @@ export function GenerateTestsForm({ suiteId, suiteName, initialDescription }: {
                   onClick={() => setCount(n)}
                   className={cn(
                     "w-9 h-8 text-sm font-medium rounded-md border transition-colors",
-                    count === n ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted"
+                    count === n ? "border-primary bg-accent text-foreground" : "border-border text-muted-foreground hover:bg-muted"
                   )}
                 >
                   {n}
@@ -284,7 +278,7 @@ export function GenerateTestsForm({ suiteId, suiteName, initialDescription }: {
                     onClick={() => setFocus(on ? focus.filter((x) => x !== f.value) : [...focus, f.value])}
                     className={cn(
                       "px-2.5 h-8 text-xs font-medium rounded-md border transition-colors",
-                      on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted"
+                      on ? "border-primary bg-accent text-foreground" : "border-border text-muted-foreground hover:bg-muted"
                     )}
                   >
                     {f.label}
@@ -301,7 +295,7 @@ export function GenerateTestsForm({ suiteId, suiteName, initialDescription }: {
           disabled={generating || focus.length === 0}
           className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 disabled:opacity-60 text-primary-foreground text-sm font-medium rounded-md transition-colors"
         >
-          {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+          {generating && <Loader2 className="w-4 h-4 animate-spin" />}
           {generating ? "Generating…" : drafts.length ? "Generate more" : "Generate drafts"}
         </button>
       </div>

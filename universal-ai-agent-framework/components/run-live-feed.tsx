@@ -164,13 +164,13 @@ export function RunLiveFeed({ runId, suiteName, totalCases, repeatCount }: Props
           { label: "Passed", value: state.passed, color: "text-emerald-500" },
           { label: "Failed", value: state.failed, color: "text-red-500" },
           ...(repeatCount > 1 ? [{ label: "Flaky", value: state.flaky, color: "text-amber-500" }] : []),
-          { label: "Pass Rate", value: state.finished ? `${state.passRate}%` : "—", color: "text-foreground" },
-          { label: "Avg Semantic", value: avgSemantic !== null ? `${avgSemantic}/100` : "—", color: "text-foreground" },
-          { label: "Total Tokens", value: state.totalTokens > 0 ? state.totalTokens.toLocaleString() : "—", color: "text-foreground" },
+          { label: "Pass rate", value: state.finished ? `${state.passRate}%` : "—", color: "text-foreground" },
+          { label: "Avg semantic", value: avgSemantic !== null ? `${avgSemantic}/100` : "—", color: "text-foreground" },
+          { label: "Total tokens", value: state.totalTokens > 0 ? state.totalTokens.toLocaleString() : "—", color: "text-foreground" },
         ].map((s) => (
           <div key={s.label} className="bg-card border border-border rounded-lg p-3 text-center">
-            <div className={cn("text-lg font-bold", s.color)}>{s.value}</div>
-            <div className="text-[10px] text-muted-foreground mt-0.5">{s.label}</div>
+            <div className={cn("text-lg font-medium tabular-nums", s.color)}>{s.value}</div>
+            <div className="text-xs text-muted-foreground mt-0.5">{s.label}</div>
           </div>
         ))}
       </div>
@@ -191,7 +191,7 @@ export function RunLiveFeed({ runId, suiteName, totalCases, repeatCount }: Props
             onClick={() => router.push(`/runs/${runId}`)}
             className="px-5 py-2 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium rounded-md transition-colors"
           >
-            View Full Report
+            View report
           </button>
         </div>
       )}

@@ -51,7 +51,7 @@ export function ConnectionTester({ config }: {
           disabled={loading || !config.agentUrl.trim()}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-border rounded-md hover:bg-muted disabled:opacity-60 transition-colors"
         >
-          {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PlugZap className="w-3.5 h-3.5 text-primary" />}
+          {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PlugZap className="w-3.5 h-3.5 text-muted-foreground" />}
           {loading ? "Testing…" : "Test connection"}
         </button>
         <input

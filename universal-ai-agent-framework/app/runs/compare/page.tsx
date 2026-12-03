@@ -18,7 +18,7 @@ const CHANGE_META: Record<Change, { label: string; className: string; order: num
   regressed: { label: "Regressed", className: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30", order: 0 },
   fixed: { label: "Fixed", className: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30", order: 1 },
   "still-failing": { label: "Still failing", className: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30", order: 2 },
-  new: { label: "New test", className: "bg-primary/10 text-primary border-primary/30", order: 3 },
+  new: { label: "New test", className: "bg-muted text-foreground border-border", order: 3 },
   removed: { label: "Removed", className: "bg-muted text-muted-foreground border-border", order: 4 },
   "still-passing": { label: "Unchanged", className: "bg-muted text-muted-foreground border-border", order: 5 },
 }
@@ -87,10 +87,7 @@ export default async function CompareRunsPage(props: { searchParams: Promise<Rec
 
   const header = (
     <div>
-      <h1 className="text-xl font-semibold text-foreground">Compare Runs</h1>
-      <p className="text-xs text-muted-foreground mt-0.5">
-        See exactly what changed between two runs: which tests regressed, which were fixed, and how scores, tokens and steps moved.
-      </p>
+      <h1 className="text-xl font-medium text-foreground">Compare runs</h1>
     </div>
   )
 
@@ -154,7 +151,7 @@ export default async function CompareRunsPage(props: { searchParams: Promise<Rec
             <div key={i} className="hidden sm:flex items-center justify-center text-muted-foreground"><ArrowRight className="w-5 h-5" /></div>
           ) : (
             <Link key={i} href={`/runs/${side.r.run.id}`} className="bg-card border border-border rounded-lg p-3 hover:border-primary/40 transition-colors min-w-0">
-              <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{side.label}</div>
+              <div className="text-xs text-muted-foreground">{side.label}</div>
               <div className="text-sm font-medium text-foreground mt-0.5">{side.r.run.suiteName}</div>
               <div className="text-xs text-muted-foreground">
                 {side.r.run.startedAt ? new Date(side.r.run.startedAt).toLocaleString() : ""}
@@ -202,7 +199,7 @@ function Delta({ label, a, b, unit, higherIsBetter }: { label: string; a: number
   return (
     <div className="bg-card border border-border rounded-lg p-3">
       <div className="text-[11px] text-muted-foreground">{label}</div>
-      <div className="text-lg font-bold text-foreground mt-0.5">
+      <div className="text-lg font-medium tabular-nums text-foreground mt-0.5">
         {a ?? "—"}{a !== null ? unit : ""} <span className="text-muted-foreground font-normal text-sm">→</span> {b ?? "—"}{b !== null ? unit : ""}
       </div>
       <div className={cn("text-xs font-medium", good ? "text-emerald-500" : bad ? "text-red-500" : "text-muted-foreground")}>
@@ -253,7 +250,7 @@ function CompareRow({ name, a, b, change }: { name: string; a?: TestSummary; b?:
         <div className="grid sm:grid-cols-2 gap-3">
           {[{ label: "A", t: a, tools: toolsA }, { label: "B", t: b, tools: toolsB }].map(({ label, t, tools }) => (
             <div key={label} className="space-y-1.5 min-w-0">
-              <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{label === "A" ? "Baseline (A)" : "Candidate (B)"}</div>
+              <div className="text-xs text-muted-foreground">{label === "A" ? "Baseline (A)" : "Candidate (B)"}</div>
               {t ? (
                 <>
                   <div className={cn("font-mono break-words", toolsA !== toolsB ? "text-primary" : "text-muted-foreground")}>{tools}</div>

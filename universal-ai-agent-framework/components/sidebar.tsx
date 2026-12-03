@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 import {
-  LayoutDashboard, FlaskConical, History, Zap, GitCompareArrows,
+  LayoutDashboard, FlaskConical, History, GitCompareArrows,
   Sun, Moon, Monitor,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -55,21 +55,12 @@ export function Sidebar() {
       {/* Brand */}
       <div className="px-3 py-4 border-b border-sidebar-border">
         <Link href="/dashboard" className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
-            <Zap className="w-3.5 h-3.5 text-primary-foreground" />
-          </div>
-          <div>
-            <span className="text-sm font-bold text-sidebar-foreground tracking-tight">AgentTest</span>
-            <span className="block text-[10px] text-muted-foreground leading-none">AI agent testing</span>
-          </div>
+          <span className="text-sm font-medium text-primary">agenttest</span>
         </Link>
       </div>
 
       {/* Nav */}
       <nav className="flex-1 px-2 py-3 space-y-0.5 overflow-y-auto">
-        <p className="px-2.5 mb-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">
-          Menu
-        </p>
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = isActive(href)
           return (
@@ -79,11 +70,11 @@ export function Sidebar() {
               className={cn(
                 "flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm transition-colors",
                 active
-                  ? "bg-primary/10 text-primary font-medium"
-                  : "text-sidebar-foreground/70 hover:bg-accent hover:text-sidebar-foreground"
+                  ? "bg-accent text-foreground font-medium"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
               )}
             >
-              <Icon className={cn("w-4 h-4 flex-shrink-0", active ? "text-primary" : "text-muted-foreground")} />
+              <Icon className="w-4 h-4 flex-shrink-0 text-muted-foreground" />
               {label}
             </Link>
           )

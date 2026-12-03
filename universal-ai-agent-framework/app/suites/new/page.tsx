@@ -76,8 +76,7 @@ export default function NewSuitePage() {
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to suites
         </Link>
-        <h1 className="text-xl font-semibold text-foreground">New Test Suite</h1>
-        <p className="text-xs text-muted-foreground mt-0.5">Configure a test suite pointing to your agent</p>
+        <h1 className="text-xl font-medium text-foreground">New test suite</h1>
       </div>
 
       <div className="bg-card border border-border rounded-lg p-5 max-w-2xl">
@@ -134,7 +133,7 @@ export default function NewSuitePage() {
                   onClick={() => { set("agentUrl", p.url); set("traceMode", p.traceMode) }}
                   className={cn(
                     "px-2 py-0.5 text-xs rounded border transition-colors",
-                    form.agentUrl === p.url ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted"
+                    form.agentUrl === p.url ? "border-primary bg-accent text-foreground" : "border-border text-muted-foreground hover:bg-muted"
                   )}
                 >
                   {p.label}
@@ -177,7 +176,7 @@ export default function NewSuitePage() {
                   className={cn(
                     "w-9 h-9 text-sm font-medium rounded-md border transition-colors",
                     Number(form.repeatCount) === n
-                      ? "border-primary bg-primary/10 text-primary"
+                      ? "border-primary bg-accent text-foreground"
                       : "border-border text-muted-foreground hover:bg-muted"
                   )}
                 >

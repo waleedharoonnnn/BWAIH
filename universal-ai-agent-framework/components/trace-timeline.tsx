@@ -30,7 +30,7 @@ export function TraceTimeline({ trace }: Props) {
           const open = expanded.includes(step.step)
           return (
             <div key={step.step} className="relative flex gap-3">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary flex items-center justify-center z-10 text-primary-foreground text-xs font-bold">
+              <div className="flex-shrink-0 w-7 h-7 rounded-full border border-border flex items-center justify-center z-10 text-muted-foreground text-xs">
                 {step.step}
               </div>
               <div className="flex-1 bg-card border border-border rounded-lg overflow-hidden">

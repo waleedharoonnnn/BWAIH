@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, Plus, Sparkles } from "lucide-react"
+import { ArrowLeft, Plus } from "lucide-react"
 import { db } from "@/lib/db"
 import { testSuites, testCases } from "@/lib/db/schema"
 import { eq } from "drizzle-orm"
@@ -24,7 +24,7 @@ export default async function SuiteDetailPage(props: { params: Promise<{ id: str
         </Link>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-xl font-semibold text-foreground">{suite.name}</h1>
+            <h1 className="text-xl font-medium text-foreground">{suite.name}</h1>
             {suite.description && (
               <p className="text-xs text-muted-foreground mt-0.5">{suite.description}</p>
             )}
@@ -52,8 +52,7 @@ export default async function SuiteDetailPage(props: { params: Promise<{ id: str
               href={`/suites/${id}/generate`}
               className="flex items-center gap-1.5 px-3 py-1.5 border border-border hover:bg-muted text-foreground text-xs font-medium rounded-md transition-colors"
             >
-              <Sparkles className="w-3.5 h-3.5 text-primary" />
-              Generate with AI
+              Generate
             </Link>
             <Link
               href={`/suites/${id}/test-cases/new`}
@@ -74,8 +73,7 @@ export default async function SuiteDetailPage(props: { params: Promise<{ id: str
                 href={`/suites/${id}/generate`}
                 className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium rounded-md transition-colors"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                Generate with AI
+                Generate
               </Link>
               <Link
                 href={`/suites/${id}/test-cases/new`}
@@ -90,11 +88,11 @@ export default async function SuiteDetailPage(props: { params: Promise<{ id: str
           <table className="w-full">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Name</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Expected Tools</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Assertions</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Golden Response</th>
-                <th className="px-4 py-2.5 text-right text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Actions</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Name</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Expected tools</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Assertions</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Golden response</th>
+                <th className="px-4 py-2.5 text-right text-xs text-muted-foreground">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -107,7 +105,7 @@ export default async function SuiteDetailPage(props: { params: Promise<{ id: str
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
                       {tc.expectedToolSequence?.slice(0, 3).map((tool) => (
-                        <span key={tool} className="text-xs font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded border border-primary/20">
+                        <span key={tool} className="text-xs font-mono bg-muted text-muted-foreground px-1.5 py-0.5 rounded border border-border">
                           {tool}
                         </span>
                       ))}

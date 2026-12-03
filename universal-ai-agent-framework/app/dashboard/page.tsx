@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic"
 
 import Link from "next/link"
-import { FlaskConical, BarChart3, Play, TrendingUp, Plus, ArrowRight, CheckCircle2, XCircle } from "lucide-react"
+import { Play, Plus, ArrowRight, CheckCircle2, XCircle } from "lucide-react"
 import { db } from "@/lib/db"
 import { testSuites, testCases, testRuns } from "@/lib/db/schema"
 import { eq, sql, desc } from "drizzle-orm"
@@ -73,13 +73,12 @@ export default async function DashboardPage() {
   const data = await getDashboardData()
 
   const stats = [
-    { label: "Test Suites", value: data.totalSuites, icon: FlaskConical, href: "/suites" },
-    { label: "Test Cases", value: data.totalTestCases, icon: BarChart3, href: "/suites" },
-    { label: "Total Runs", value: data.totalRuns, icon: Play, href: "/runs" },
+    { label: "Test suites", value: data.totalSuites, href: "/suites" },
+    { label: "Test cases", value: data.totalTestCases, href: "/suites" },
+    { label: "Total runs", value: data.totalRuns, href: "/runs" },
     {
-      label: "Avg Pass Rate",
+      label: "Avg pass rate",
       value: `${data.avgPassRate}%`,
-      icon: TrendingUp,
       href: "/runs",
       accent: data.avgPassRate >= 80 ? "emerald" : data.avgPassRate >= 50 ? "amber" : "red",
     },
@@ -90,8 +89,7 @@ export default async function DashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-foreground">Dashboard</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">Overview of your agent testing activity</p>
+          <h1 className="text-xl font-medium text-foreground">Dashboard</h1>
         </div>
         <Link
           href="/suites/new"
@@ -110,13 +108,10 @@ export default async function DashboardPage() {
             href={s.href}
             className="group bg-card border border-border rounded-lg p-4 hover:border-primary/40 hover:shadow-sm transition-all"
           >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">{s.label}</span>
-              <div className="w-7 h-7 rounded-md bg-primary/10 flex items-center justify-center">
-                <s.icon className="w-3.5 h-3.5 text-primary" />
-              </div>
+            <div className="mb-2">
+              <span className="text-xs text-muted-foreground">{s.label}</span>
             </div>
-            <div className={`text-2xl font-bold ${s.accent === "emerald" ? "text-emerald-500" :
+            <div className={`text-2xl font-medium tabular-nums ${s.accent === "emerald" ? "text-emerald-500" :
                 s.accent === "amber" ? "text-amber-500" :
                   s.accent === "red" ? "text-red-500" :
                     "text-foreground"
@@ -163,12 +158,12 @@ export default async function DashboardPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Suite</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Status</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Pass Rate</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Tests</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Started</th>
-                <th className="px-4 py-2.5 text-right text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Report</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Suite</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Status</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Pass rate</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Tests</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Started</th>
+                <th className="px-4 py-2.5 text-right text-xs text-muted-foreground">Report</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

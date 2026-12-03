@@ -43,7 +43,7 @@ export function TagInput({ value, onChange, placeholder = "Type and press Enterâ
       {value.map((tag) => (
         <span
           key={tag}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary/10 text-primary text-xs font-medium border border-primary/20"
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-muted text-foreground text-xs font-medium border border-border"
         >
           <span className="font-mono">{tag}</span>
           <button

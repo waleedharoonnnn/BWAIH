@@ -87,8 +87,7 @@ export function EditSuiteForm({ suiteId, initial }: { suiteId: string; initial: 
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to suite
         </Link>
-        <h1 className="text-xl font-semibold text-foreground">Edit Test Suite</h1>
-        <p className="text-xs text-muted-foreground mt-0.5">Update the agent connection for this suite</p>
+        <h1 className="text-xl font-medium text-foreground">Edit test suite</h1>
       </div>
 
       <div className="bg-card border border-border rounded-lg p-5 max-w-2xl">
@@ -142,7 +141,7 @@ export function EditSuiteForm({ suiteId, initial }: { suiteId: string; initial: 
                   onClick={() => { set("agentUrl", p.url); set("traceMode", p.traceMode) }}
                   className={cn(
                     "px-2 py-0.5 text-xs rounded border transition-colors",
-                    form.agentUrl === p.url ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted"
+                    form.agentUrl === p.url ? "border-primary bg-accent text-foreground" : "border-border text-muted-foreground hover:bg-muted"
                   )}
                 >
                   {p.label}
@@ -181,7 +180,7 @@ export function EditSuiteForm({ suiteId, initial }: { suiteId: string; initial: 
                   className={cn(
                     "w-9 h-9 text-sm font-medium rounded-md border transition-colors",
                     Number(form.repeatCount) === n
-                      ? "border-primary bg-primary/10 text-primary"
+                      ? "border-primary bg-accent text-foreground"
                       : "border-border text-muted-foreground hover:bg-muted"
                   )}
                 >

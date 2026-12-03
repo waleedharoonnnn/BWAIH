@@ -37,8 +37,7 @@ export default async function RunsPage() {
       <div>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold text-foreground">Run History</h1>
-            <p className="text-xs text-muted-foreground mt-0.5">All test suite executions and their results</p>
+            <h1 className="text-xl font-medium text-foreground">Run history</h1>
           </div>
           {runs.length >= 2 && (
             <Link
@@ -65,13 +64,13 @@ export default async function RunsPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Suite</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Status</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Pass Rate</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Tests</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Started</th>
-                <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Duration</th>
-                <th className="px-4 py-2.5 text-right text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Actions</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Suite</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Status</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Pass rate</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Tests</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Started</th>
+                <th className="px-4 py-2.5 text-left text-xs text-muted-foreground">Duration</th>
+                <th className="px-4 py-2.5 text-right text-xs text-muted-foreground">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
